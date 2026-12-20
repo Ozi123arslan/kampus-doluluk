@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "606894997960",
+    "project_id": "kampus-doluluk",
+    "storage_bucket": "kampus-doluluk.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:606894997960:android:8416cebd17fbe7def740fd",
+        "android_client_info": {
+          "package_name": "com.ytu.team22.kampus_doluluk"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCR4UIFYleyRVpUe5x34WL2zbzDC4TMVcA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
