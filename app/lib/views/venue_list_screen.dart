@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../core/theme.dart';
 import '../models/occupancy.dart';
 import '../viewmodels/report_viewmodel.dart';
 import '../viewmodels/venue_list_viewmodel.dart';
+import 'widgets/status_chip.dart';
+import 'widgets/venue_card.dart';
 
 /// MEKAN LİSTESİ (View). Sadece çizer: veriyi venueListProvider'dan alır.
-/// Kartın görünümü bir sonraki adımda Figma'daki koyu kartla değişecek.
 class VenueListScreen extends ConsumerWidget {
   const VenueListScreen({super.key});
 
@@ -34,7 +34,7 @@ class VenueListScreen extends ConsumerWidget {
               Text('Davutpaşa Kampüsü · Kartlara dokunup bildirim yapabilirsin (test)',
                   style: text.bodySmall),
               const SizedBox(height: 16),
-              for (final item in items) _buildItem(context, ref, item),
+              for (final item in items) _buildCard(context, ref, item),
             ],
           ),
         ),
@@ -42,56 +42,42 @@ class VenueListScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildItem(BuildContext context, WidgetRef ref, VenueListItem item) {
-    final text = Theme.of(context).textTheme;
-    return Card(
-      color: Colors.white,
-      elevation: 0,
-      margin: const EdgeInsets.only(bottom: 10),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.line),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(item.title, style: text.titleMedium),
-            const SizedBox(height: 8),
-            for (final m in item.members)
-              InkWell(
-                onTap: () => _showTestReportSheet(context, ref, m),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    children: [
-                      if (item.members.length > 1)
-                        SizedBox(width: 64, child: Text(m.venue.name, style: text.bodyMedium)),
-                      _statusChip(m.status),
-                      const SizedBox(width: 8),
-                      Expanded(child: Text(metaText(m.status), style: text.bodySmall)),
-                    ],
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget _buildCard(BuildContext context, WidgetRef ref, VenueListItem item) {
+    final isGroup = item.members.length > 1; // yemekhane: alt ve üst kat
 
-  Widget _statusChip(OccupancyStatus s) {
-    final (label, bg, fg) = switch (s.level) {
-      OccupancyLevel.empty => ('Boş', AppColors.empty, Colors.white),
-      OccupancyLevel.moderate => ('Orta', AppColors.moderate, AppColors.ink),
-      OccupancyLevel.full => ('Dolu', AppColors.full, Colors.white),
-      null => ('Veri yok', AppColors.noData, AppColors.muted),
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
-      child: Text(label, style: TextStyle(color: fg, fontWeight: FontWeight.w600, fontSize: 12)),
+    return VenueCard(
+      title: item.title,
+      photoAsset: item.photoAsset,
+      // Tek mekanlı kartta karta dokunmak yeter; yemekhanede her satır ayrı.
+      onTap: isGroup ? null : () => _showTestReportSheet(context, ref, item.members.first),
+      children: [
+        for (final m in item.members)
+          InkWell(
+            onTap: isGroup ? () => _showTestReportSheet(context, ref, m) : null,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(
+                children: [
+                  if (isGroup)
+                    SizedBox(
+                      width: 64,
+                      child: Text(m.venue.name,
+                          style: const TextStyle(color: Colors.white, fontSize: 14)),
+                    ),
+                  StatusChip(status: m.status),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      metaText(m.status),
+                      style: const TextStyle(color: Color(0xFFC9D3E3), fontSize: 12),
+                    ),
+                  ),
+                  if (isGroup) const Icon(Icons.chevron_right, color: Colors.white70, size: 18),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 
