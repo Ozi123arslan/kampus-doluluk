@@ -27,10 +27,13 @@ class VenueListItem {
   bool get isClosed => members.every((m) => m.isClosed);
 
   /// Sıralama için: kartın en boş satırının yüzdesi.
-  /// Verisi olmayanlar sonda, kapalı mekanlar en sonda.
+  /// Verisi olmayanlar sonda, kapalı mekanlar en sonda. Yüzde yuvarlanır: yoksa
+  /// 99,9999 ile 100 farklı sayılır ve eşit kartlar sürekli yer değiştirir.
   double get sortKey {
     if (isClosed) return 2000;
-    final known = members.where((m) => m.status.hasData).map((m) => m.status.percent!);
+    final known = members
+        .where((m) => m.status.hasData)
+        .map((m) => m.status.percent!.roundToDouble());
     return known.isEmpty ? 1000 : known.reduce((a, b) => a < b ? a : b);
   }
 }

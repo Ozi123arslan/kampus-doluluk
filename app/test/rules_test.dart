@@ -49,6 +49,19 @@ void main() {
     expect(items.last.members.map((m) => m.venue.name), ['Alt kat', 'Üst kat']);
   });
 
+  test('Yüzdesi eşit kartlar zaman geçtikçe yer değiştirmez', () {
+    final start = at(12, 0);
+    final reports = [
+      report('gym', OccupancyLevel.full, start),
+      report('buyuk_ev', OccupancyLevel.full, start.subtract(const Duration(minutes: 5))),
+    ];
+    for (var sec = 0; sec < 1800; sec += 30) {
+      final now = start.add(Duration(seconds: sec));
+      final titles = buildVenueList(seedVenues, reports, now, now).map((i) => i.title).toList();
+      expect(titles.take(2), ['Büyük Ev Cafe', 'YTÜ Spor Salonu']);
+    }
+  });
+
   test('Çevrimdışı: durum son görüşme anına göre hesaplanır, kaybolmaz', () {
     final synced = at(12, 0);
     final now = at(15, 0); // 3 saat sonra
