@@ -3,7 +3,14 @@
 A Flutter app that shows how crowded the cafés, dining hall and gym on YTU's Davutpaşa Campus are right now. Students who are at a venue report "empty / moderate / full" with one tap; reports are weighted by how recent they are, combined, and shown to everyone live.
 
 **Course:** MTM4681 Introduction to Mobile Programming
+
 **Team:** 22
+
+**Repository:** https://github.com/Ozi123arslan/kampus-doluluk
+
+**Project video:** VIDEO_LINK
+
+**Android APK:** https://drive.google.com/drive/folders/1MCQ8ExYHUmAXdo9YFtGmLFngBGLx2HDu
 
 | Member | Responsibility |
 | --- | --- |
