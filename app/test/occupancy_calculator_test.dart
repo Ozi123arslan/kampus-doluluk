@@ -9,12 +9,12 @@ void main() {
   final now = DateTime(2026, 12, 21, 12, 30);
 
   Report r(OccupancyLevel level, int minutesAgo) => Report(
-        id: 'r$minutesAgo${level.name}',
-        venueId: 'hokka',
-        userId: 'u',
-        level: level,
-        createdAt: now.subtract(Duration(minutes: minutesAgo)),
-      );
+    id: 'r$minutesAgo${level.name}',
+    venueId: 'hokka',
+    userId: 'u',
+    level: level,
+    createdAt: now.subtract(Duration(minutes: minutesAgo)),
+  );
 
   test('Rapor örneği: 3 boş (25 dk önce) + 1 dolu (2 dk önce) → %62 Orta, güven düşük', () {
     final s = OccupancyCalculator.calculate(
