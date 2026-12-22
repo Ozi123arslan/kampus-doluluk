@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- İnternet: Firebase ve hava durumu · Konum: "mekana yakın mı" kontrolü -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <application
-        android:label="kampus_doluluk"
+        android:label="Kampüs Doluluk"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

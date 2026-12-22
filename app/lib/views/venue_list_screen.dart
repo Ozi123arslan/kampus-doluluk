@@ -1,9 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../models/occupancy.dart';
-import '../viewmodels/report_viewmodel.dart';
+import '../core/format.dart';
+import '../core/theme.dart';
+import '../models/venue.dart';
+import '../services/opening_hours.dart';
 import '../viewmodels/venue_list_viewmodel.dart';
+import '../viewmodels/weather_viewmodel.dart';
+import 'venue_detail_screen.dart';
+import 'widgets/info_banner.dart';
 import 'widgets/status_chip.dart';
 import 'widgets/venue_card.dart';
 
@@ -13,62 +18,102 @@ class VenueListScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final text = Theme.of(context).textTheme;
-    final itemsAsync = ref.watch(venueListProvider);
+    final listAsync = ref.watch(venueListProvider);
 
-    return Scaffold(
-      body: SafeArea(
-        child: itemsAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text('Veriler yüklenemedi:\n$e', textAlign: TextAlign.center),
+    return SafeArea(
+      child: listAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('Mekanlar yüklenemedi.'),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () {
+                    ref.invalidate(venuesProvider);
+                    ref.invalidate(reportFeedProvider);
+                  },
+                  child: const Text('Tekrar dene'),
+                ),
+              ],
             ),
           ),
-          data: (items) => ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Text('Şu an kampüste', style: text.headlineMedium),
-              const SizedBox(height: 4),
-              Text('Davutpaşa Kampüsü · Kartlara dokunup bildirim yapabilirsin (test)',
-                  style: text.bodySmall),
-              const SizedBox(height: 16),
-              for (final item in items) _buildCard(context, ref, item),
-            ],
-          ),
         ),
+        data: (state) => _buildList(context, ref, state),
       ),
     );
   }
 
-  Widget _buildCard(BuildContext context, WidgetRef ref, VenueListItem item) {
+  Widget _buildList(BuildContext context, WidgetRef ref, VenueListState state) {
+    final text = Theme.of(context).textTheme;
+    final weather = ref.watch(weatherProvider).value;
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        const SizedBox(height: 8),
+        Text('Şu an kampüste', style: text.headlineMedium),
+        const SizedBox(height: 4),
+        Text('Davutpaşa Kampüsü', style: text.bodySmall),
+        const SizedBox(height: 16),
+        if (state.isOffline)
+          InfoBanner.offline(
+            text: state.syncedAt == null
+                ? 'Çevrimdışısın · Henüz kayıtlı bilgi yok'
+                : 'Çevrimdışısın · Son güncelleme: ${timeAgo(state.syncedAt!, state.now)}',
+          )
+        else if (weather != null)
+          WeatherBanner(weather: weather),
+        const _FilterChips(),
+        const SizedBox(height: 16),
+        for (final item in state.items) _buildCard(context, item, state),
+      ],
+    );
+  }
+
+  Widget _buildCard(BuildContext context, VenueListItem item, VenueListState state) {
     final isGroup = item.members.length > 1; // yemekhane: alt ve üst kat
+    final hours = item.members.first.venue.openingHours;
 
     return VenueCard(
+      key: ValueKey(item.title),
       title: item.title,
       photoAsset: item.photoAsset,
+      isClosed: item.isClosed,
       // Tek mekanlı kartta karta dokunmak yeter; yemekhanede her satır ayrı.
-      onTap: isGroup ? null : () => _showTestReportSheet(context, ref, item.members.first),
+      onTap: isGroup ? null : () => _openDetail(context, item.members.first),
       children: [
+        if (item.isClosed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text(
+              OpeningHours.nextOpening(hours, state.now),
+              style: const TextStyle(color: Color(0xFFC9D3E3), fontSize: 12),
+            ),
+          ),
         for (final m in item.members)
           InkWell(
-            onTap: isGroup ? () => _showTestReportSheet(context, ref, m) : null,
+            onTap: isGroup ? () => _openDetail(context, m) : null,
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
+              padding: EdgeInsets.symmetric(vertical: isGroup ? 7 : 3),
               child: Row(
                 children: [
                   if (isGroup)
                     SizedBox(
                       width: 64,
-                      child: Text(m.venue.name,
-                          style: const TextStyle(color: Colors.white, fontSize: 14)),
+                      child: Text(
+                        m.venue.name,
+                        style: const TextStyle(color: Colors.white, fontSize: 14),
+                      ),
                     ),
-                  StatusChip(status: m.status),
+                  StatusChip(status: m.status, isClosed: m.isClosed),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      metaText(m.status),
+                      m.isClosed ? '' : statusMeta(m.status, state.now, isOffline: state.isOffline),
                       style: const TextStyle(color: Color(0xFFC9D3E3), fontSize: 12),
                     ),
                   ),
@@ -81,51 +126,49 @@ class VenueListScreen extends ConsumerWidget {
     );
   }
 
-  /// GEÇİCİ test paneli: gerçek bildirim paneli (Figma ekran 3) gelene kadar.
-  void _showTestReportSheet(BuildContext context, WidgetRef ref, VenueWithStatus m) {
-    showModalBottomSheet(
-      context: context,
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('${m.venue.name} şu an nasıl? (test)',
-                  style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  for (final level in OccupancyLevel.values)
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: FilledButton(
-                          onPressed: () async {
-                            Navigator.pop(sheetContext);
-                            await ref
-                                .read(reportViewModelProvider)
-                                .send(venueId: m.venue.id, level: level);
-                          },
-                          child: Text(level.label),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
+  void _openDetail(BuildContext context, VenueWithStatus m) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => VenueDetailScreen(venueId: m.venue.id)),
     );
   }
 }
 
-/// "4 bildirim · 2 dk önce · güven düşük" yazısı.
-String metaText(OccupancyStatus s) {
-  if (!s.hasData) return 'Son bildirim yok';
-  final mins = DateTime.now().difference(s.lastReportAt!).inMinutes;
-  final ago = mins < 1 ? 'az önce' : '$mins dk önce';
-  final conf = s.lowConfidence ? ' · güven düşük' : '';
-  return '${s.reportCount} bildirim · $ago$conf';
+/// Tümü | Kafe | Yemekhane | Spor
+class _FilterChips extends ConsumerWidget {
+  const _FilterChips();
+
+  static const _options = <(String, VenueType?)>[
+    ('Tümü', null),
+    ('Kafe', VenueType.cafe),
+    ('Yemekhane', VenueType.dining),
+    ('Spor', VenueType.gym),
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selected = ref.watch(venueFilterProvider);
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final (label, type) in _options)
+          ChoiceChip(
+            label: Text(label),
+            selected: selected == type,
+            showCheckmark: false,
+            selectedColor: AppColors.ink,
+            backgroundColor: Colors.white,
+            side: BorderSide(color: selected == type ? AppColors.ink : AppColors.line),
+            shape: const StadiumBorder(),
+            labelStyle: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: selected == type ? Colors.white : AppColors.ink,
+            ),
+            onSelected: (_) => ref.read(venueFilterProvider.notifier).select(type),
+          ),
+      ],
+    );
+  }
 }

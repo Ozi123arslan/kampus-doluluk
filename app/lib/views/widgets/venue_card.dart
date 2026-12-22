@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme.dart';
 
@@ -14,12 +14,14 @@ class VenueCard extends StatelessWidget {
     required this.photoAsset,
     required this.children,
     this.onTap,
+    this.isClosed = false,
   });
 
   final String title;
   final String photoAsset;
   final List<Widget> children; // durum satırları (yemekhanede iki satır)
   final VoidCallback? onTap; // karta dokununca ne olacak
+  final bool isClosed; // kapalı mekanın kartı soluk görünür
 
   // Figma'daki geçişin 7 kademesi: solda tamamen koyu, sağda tamamen şeffaf.
   static const _fadeColors = [
@@ -37,51 +39,54 @@ class VenueCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: AppColors.cardDark,
-        borderRadius: BorderRadius.circular(16),
-        clipBehavior: Clip.antiAlias, // fotoğraf köşelerden taşmasın
-        child: InkWell(
-          onTap: onTap,
-          child: Stack(
-            children: [
-              // 1. Fotoğraf. Dosya bulunamazsa hata vermez, koyu zemin kalır.
-              Positioned.fill(
-                child: Image.asset(
-                  photoAsset,
-                  fit: BoxFit.cover,
-                  alignment: Alignment.centerRight,
-                  errorBuilder: (context, error, stack) => const SizedBox.shrink(),
-                ),
-              ),
-              // 2. Koyu geçiş
-              const Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: _fadeColors, stops: _fadeStops),
+      child: Opacity(
+        opacity: isClosed ? 0.6 : 1,
+        child: Material(
+          color: AppColors.cardDark,
+          borderRadius: BorderRadius.circular(16),
+          clipBehavior: Clip.antiAlias, // fotoğraf köşelerden taşmasın
+          child: InkWell(
+            onTap: onTap,
+            child: Stack(
+              children: [
+                // 1. Fotoğraf. Dosya bulunamazsa hata vermez, koyu zemin kalır.
+                Positioned.fill(
+                  child: Image.asset(
+                    photoAsset,
+                    fit: BoxFit.cover,
+                    alignment: Alignment.centerRight,
+                    errorBuilder: (context, error, stack) => const SizedBox.shrink(),
                   ),
                 ),
-              ),
-              // 3. Yazılar
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                      ),
+                // 2. Koyu geçiş
+                const Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(colors: _fadeColors, stops: _fadeStops),
                     ),
-                    const SizedBox(height: 8),
-                    ...children,
-                  ],
+                  ),
                 ),
-              ),
-            ],
+                // 3. Yazılar
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      ...children,
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
