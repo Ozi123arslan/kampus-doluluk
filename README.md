@@ -69,6 +69,14 @@ See app/pubspec.yaml for versions.
 
 Flutter · Dart · Firebase (Auth, Firestore) · Hive · Riverpod (MVVM) · Open-Meteo API
 
+## Team contributions
+
+| Member | Contribution |
+| --- | --- |
+| Oğuzhan ARSLAN | Team coordination, architecture, Firebase setup, app development and integration, device testing |
+| Sıla BAYIR | Problem and existing apps research, venue card and status chip, README and screenshots |
+| Rabia ŞAHİN | Figma mockup and screen map, venue photos, venue coordinates |
+
 ## Use of AI
 
 We used Claude for discussing the idea, planning the architecture, drafting the report, writing most of the code and preparing task guides. We ran and tested the app ourselves, and every member can explain the part they are responsible for.
