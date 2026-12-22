@@ -35,29 +35,29 @@ class Venue {
   final List<String> openingHours;
 
   factory Venue.fromMap(String id, Map<String, dynamic> data) => Venue(
-        id: id,
-        name: data['name'] as String,
-        type: VenueType.values.byName(data['type'] as String),
-        group: data['group'] as String?,
-        photoAsset: data['photoAsset'] as String? ?? '',
-        lat: (data['lat'] as num).toDouble(),
-        lng: (data['lng'] as num).toDouble(),
-        radiusM: (data['radiusM'] as num?)?.toDouble() ?? 120,
-        halfLifeMin: (data['halfLifeMin'] as num).toDouble(),
-        hasOutdoor: data['hasOutdoor'] as bool? ?? false,
-        openingHours: List<String>.from(data['openingHours'] as List? ?? []),
-      );
+    id: id,
+    name: data['name'] as String,
+    type: VenueType.values.byName(data['type'] as String),
+    group: data['group'] as String?,
+    photoAsset: data['photoAsset'] as String? ?? '',
+    lat: (data['lat'] as num).toDouble(),
+    lng: (data['lng'] as num).toDouble(),
+    radiusM: (data['radiusM'] as num?)?.toDouble() ?? 120,
+    halfLifeMin: (data['halfLifeMin'] as num).toDouble(),
+    hasOutdoor: data['hasOutdoor'] as bool? ?? false,
+    openingHours: List<String>.from(data['openingHours'] as List? ?? []),
+  );
 
   Map<String, dynamic> toMap() => {
-        'name': name,
-        'type': type.name,
-        'group': group,
-        'photoAsset': photoAsset,
-        'lat': lat,
-        'lng': lng,
-        'radiusM': radiusM,
-        'halfLifeMin': halfLifeMin,
-        'hasOutdoor': hasOutdoor,
-        'openingHours': openingHours,
-      };
+    'name': name,
+    'type': type.name,
+    'group': group,
+    'photoAsset': photoAsset,
+    'lat': lat,
+    'lng': lng,
+    'radiusM': radiusM,
+    'halfLifeMin': halfLifeMin,
+    'hasOutdoor': hasOutdoor,
+    'openingHours': openingHours,
+  };
 }

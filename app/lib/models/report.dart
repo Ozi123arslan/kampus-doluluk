@@ -35,10 +35,27 @@ class Report {
 
   /// Dart nesnesini Firestore'a yazılacak haritaya çevirir.
   Map<String, dynamic> toFirestore() => {
-        'venueId': venueId,
-        'userId': userId,
-        'level': level.value,
-        // Saati telefondan değil sunucudan alıyoruz: telefonların saati yanlış olabilir.
-        'createdAt': FieldValue.serverTimestamp(),
-      };
+    'venueId': venueId,
+    'userId': userId,
+    'level': level.value,
+    // Saati telefondan değil sunucudan alıyoruz: telefonların saati yanlış olabilir.
+    'createdAt': FieldValue.serverTimestamp(),
+  };
+
+  /// Hive'a (telefona) kaydederken ve oradan okurken kullanılan biçim.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'venueId': venueId,
+    'userId': userId,
+    'level': level.value,
+    'createdAt': createdAt.toIso8601String(),
+  };
+
+  factory Report.fromJson(Map<String, dynamic> json) => Report(
+    id: json['id'] as String,
+    venueId: json['venueId'] as String,
+    userId: json['userId'] as String,
+    level: OccupancyLevel.fromValue(json['level'] as int),
+    createdAt: DateTime.parse(json['createdAt'] as String),
+  );
 }

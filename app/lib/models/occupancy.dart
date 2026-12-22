@@ -9,9 +9,10 @@ enum OccupancyLevel {
   final int value;
   final String label;
 
-  static OccupancyLevel fromValue(int value) =>
-      OccupancyLevel.values.firstWhere((l) => l.value == value,
-          orElse: () => OccupancyLevel.moderate);
+  static OccupancyLevel fromValue(int value) => OccupancyLevel.values.firstWhere(
+    (l) => l.value == value,
+    orElse: () => OccupancyLevel.moderate,
+  );
 
   /// Yüzdeyi etikete çevirir: %0–35 Boş, %35–65 Orta, %65–100 Dolu.
   static OccupancyLevel fromPercent(double percent) {
@@ -34,11 +35,11 @@ class OccupancyStatus {
 
   /// Son pencerede hiç bildirim yoksa.
   const OccupancyStatus.noData()
-      : level = null,
-        percent = null,
-        reportCount = 0,
-        weightSum = 0,
-        lastReportAt = null;
+    : level = null,
+      percent = null,
+      reportCount = 0,
+      weightSum = 0,
+      lastReportAt = null;
 
   final OccupancyLevel? level; // null = veri yok
   final double? percent;

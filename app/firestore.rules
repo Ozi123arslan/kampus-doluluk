@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Doğrulanmış YTÜ öğrenci hesabı mı?
+    function isVerifiedStudent() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.matches('.*@std[.]yildiz[.]edu[.]tr');
+    }
+
+    // Ekip hesabı mı? (lib/core/config.dart ile aynı liste)
+    function isTeamMember() {
+      return isVerifiedStudent()
+        && request.auth.token.email in [
+          'oguzhan@std.yildiz.edu.tr',
+          'sila@std.yildiz.edu.tr',
+          'rabia@std.yildiz.edu.tr'
+        ];
+    }
+
+    // Mekanlar: herkes okur, sadece ekip değiştirir.
+    match /venues/{venueId} {
+      allow read: if true;
+      allow write: if isTeamMember();
+    }
+
+    // Bildirimler: herkes okur (bakmak serbest). Yazmak için:
+    //  - doğrulanmış okul hesabı ve kendi adına bildirim,
+    //  - gerçekten var olan bir mekan ve geçerli bir seviye,
+    //  - sunucu saati,
+    //  - belge kimliği "kullanıcı_mekan_15dakikalıkDilim": aynı dilimde
+    //    ikinci bildirim yapılamaz (15 dk = 900000 ms).
+    match /reports/{reportId} {
+      allow read: if true;
+      allow create: if isVerifiedStudent()
+        && request.resource.data.keys().hasOnly(['venueId', 'userId', 'level', 'createdAt'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.level in [0, 50, 100]
+        && exists(/databases/$(database)/documents/venues/$(request.resource.data.venueId))
+        && request.resource.data.createdAt == request.time
+        && reportId == request.auth.uid + '_' + request.resource.data.venueId + '_'
+             + string(int(request.time.toMillis() / 900000));
+      allow update, delete: if false; // bildirimler değiştirilemez, silinemez
+    }
+  }
+}
