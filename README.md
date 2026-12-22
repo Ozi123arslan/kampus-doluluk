@@ -7,15 +7,51 @@ A Flutter app that shows how crowded the cafés, dining hall and gym on YTU's Da
 
 | Member | Responsibility |
 | --- | --- |
-| Oğuzhan ARSLAN | Features, architecture, submission |
-| Sıla BAYIR | Problem and existing apps |
-| Rabia ŞAHİN | Mockup and screen map |
+| Oğuzhan ARSLAN | App development and integration |
+| Sıla BAYIR | Venue card, README, problem and existing apps |
+| Rabia ŞAHİN | Mockup, venue photos and coordinates |
+
+## Features
+
+- Live occupancy of 7 venues, sorted from emptiest to fullest
+- One-tap reports: empty / moderate / full
+- Sign-in with a verified @std.yildiz.edu.tr email
+- One report per venue every 15 minutes
+- Location check: you must be near the venue to report
+- Last known status when offline (Hive)
+- Current weather and a warning for outdoor seating
+- Closed status outside dining hall hours
+
+## Screenshots
+
+| Venue list | Venue detail | Report | Offline |
+| --- | --- | --- | --- |
+| ![](docs/app_list.jpg.jpeg) | ![](docs/app_detail.jpg.jpeg) | ![](docs/app_report.jpg.jpeg) | ![](docs/app_offline.jpg.jpeg) |
+
+## How to run
+
+1. Install Flutter and clone this repository.
+2. `cd app`
+3. `flutter pub get`
+4. `flutter run`
+
+Run the tests with: `flutter test`
+
+## Packages
+
+See app/pubspec.yaml for versions.
+
+- firebase_core, firebase_auth, cloud_firestore: sign-in and live data
+- flutter_riverpod: state management (MVVM)
+- hive_ce, hive_ce_flutter: offline storage
+- http: weather data from Open-Meteo
+- geolocator: distance check
 
 ## Milestone 1
 
 | Section | File |
 | --- | --- |
-| 1–2. Problem, users and existing apps | [docs/1_2_problem_and_existing_apps.docx](docs/1_2_problem_and_existing_apps.docx) |
+| 1–2. Problem, users and existing apps | [docs/1_2_problem_and_existing_apps.pdf](docs/1_2_problem_and_existing_apps.pdf) |
 | 3. Features | [docs/3_features.md](docs/3_features.md) |
 | 4. Architecture | [docs/4_architecture.md](docs/4_architecture.md) |
 | 5. Plan and risks | [docs/5_plan.md](docs/5_plan.md) |
@@ -28,4 +64,4 @@ Flutter · Dart · Firebase (Auth, Firestore) · Hive · Riverpod (MVVM) · Open
 
 ## Use of AI
 
-We used Claude for discussing the idea, planning the architecture and drafting the report. Every member can explain the part they are responsible for.
+We used Claude for discussing the idea, planning the architecture, drafting the report, writing most of the code and preparing task guides. We ran and tested the app ourselves, and every member can explain the part they are responsible for.
