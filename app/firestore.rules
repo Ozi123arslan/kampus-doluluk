@@ -13,9 +13,9 @@ service cloud.firestore {
     function isTeamMember() {
       return isVerifiedStudent()
         && request.auth.token.email in [
-          'oguzhan@std.yildiz.edu.tr',
-          'sila@std.yildiz.edu.tr',
-          'rabia@std.yildiz.edu.tr'
+          'oguzhan.arslan1@std.yildiz.edu.tr',
+          'sila.bayir@std.yildiz.edu.tr',
+          'rabia.sahin1@std.yildiz.edu.tr'
         ];
     }
 
