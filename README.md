@@ -8,7 +8,8 @@ A Flutter app that shows how crowded the cafés, dining hall and gym on YTU's Da
 
 **Repository:** https://github.com/Ozi123arslan/kampus-doluluk
 
-**Project video:** VIDEO_LINK
+**Project video:** https://drive.google.com/file/d/1GdEIG-Pf5sRYsoiu8Wu0g46yt0WFv6-v/view?usp=drive_link
+
 
 **Android APK:** https://drive.google.com/drive/folders/1MCQ8ExYHUmAXdo9YFtGmLFngBGLx2HDu
 
