@@ -60,6 +60,7 @@ const seedVenues = <Venue>[
     photoAsset: 'assets/venues/yemekhane.jpg',
     lat: 41.026863,
     lng: 28.888250,
+    radiusM: 80, // büyük bina
     halfLifeMin: 7,
     openingHours: _diningHours,
   ),
@@ -71,6 +72,7 @@ const seedVenues = <Venue>[
     photoAsset: 'assets/venues/yemekhane.jpg',
     lat: 41.026863,
     lng: 28.888250,
+    radiusM: 80, // büyük bina
     halfLifeMin: 7,
     openingHours: _diningHours,
   ),
@@ -81,6 +83,7 @@ const seedVenues = <Venue>[
     photoAsset: 'assets/venues/spor_salonu.jpg',
     lat: 41.027594,
     lng: 28.886435,
+    radiusM: 80, // büyük bina
     halfLifeMin: 20,
   ),
 ];

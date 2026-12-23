@@ -20,7 +20,7 @@ Each member owns a layer: Oğuzhan builds the data and logic (repositories, View
 | --- | --- | --- |
 | Few reports at the start ("cold start") | Venues show "no data" and the app looks empty | One-tap reporting; "low confidence" label; team members report on campus during testing week |
 | False reports | Wrong status shown | Verified university email, GPS check, 15-minute limit and weighted majority (see Section 4) |
-| GPS is inaccurate indoors (20–50 m) | Users inside a venue cannot report | 100–150 m radius per venue; demo mode for the presentation |
+| GPS is inaccurate indoors (20–50 m) | Users inside a venue cannot report | 50 m radius for cafés, 80 m for large buildings (reduced from 120 m after testing on campus); demo mode for the presentation |
 | University mail server delays or blocks verification emails | Users cannot finish sign-up | Test with team accounts in week 1; "resend email" button and spam-folder hint |
 | Two members are new to Flutter | Screen work falls behind | Week 1 is for basics; screens are built from the existing Figma components; weekly pair-programming session |
 | Firebase free-tier limits | Writes or reads are blocked | Only recent reports are queried (30–90 min windows); no images stored in Firebase |

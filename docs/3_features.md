@@ -15,7 +15,7 @@ The app has six must-have features, each mapped to a course topic.
 
 - **Viewing is open:** No sign-in is needed to see how crowded venues are.
 - **Reporting needs a verified university email:** Only verified `@std.yildiz.edu.tr` accounts can report. The rule is enforced both in the app and in Firestore security rules.
-- **You must be at the venue:** The report button works only within 100–150 m of the venue (GPS). For the presentation, a demo mode in settings turns this check off.
+- **You must be at the venue:** The report button works only within 50 m of a café, or 80 m of the dining hall and gym (GPS). For the presentation, a demo mode in settings turns this check off.
 - **Rate limit:** One person can report on the same venue at most once every 15 minutes.
 - **Three levels:** Empty, Moderate, Full.
 - **Opening hours:** Outside opening hours a venue shows "Closed", moves to the bottom of the list and cannot receive reports. The dining hall is open 11:30–14:30 and 17:00–19:15.

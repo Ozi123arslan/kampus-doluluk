@@ -19,7 +19,7 @@ The app opens directly on the venue list, because viewing needs no sign-in. The 
 | group | string (optional) | "dining" | Showing both dining hall floors on one card |
 | photoUrl | string | image URL | Card image |
 | lat, lng | number | 41.027, 28.889 | GPS check |
-| radiusM | number (m) | 120 | GPS check |
+| radiusM | number (m) | 50 | GPS check (80 for the dining hall and gym) |
 | halfLifeMin | number (min) | 10 | Occupancy calculation |
 | hasOutdoor | boolean | true | Weather warning |
 | openingHours | list of time ranges | [11:30–14:30, 17:00–19:15] | "Closed" status |
